@@ -52,6 +52,22 @@ const AlertCircleIcon = () => (
   </svg>
 );
 
+const SkullIcon = () => (
+  <svg
+    className="w-5 h-5"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M12 2a7 7 0 00-7 7v3l-2 3v2h18v-2l-2-3V9a7 7 0 00-7-7zM9 14h.01M15 14h.01M10 17h4"
+    />
+  </svg>
+);
+
 const CheckIcon = () => (
   <svg
     className="w-10 h-10"
@@ -127,6 +143,7 @@ type IncidentType = {
   title: string;
   desc: string;
   icon: React.ReactNode;
+  urgent?: boolean;
 };
 
 const INCIDENT_TYPES: IncidentType[] = [
@@ -154,12 +171,19 @@ const INCIDENT_TYPES: IncidentType[] = [
     desc: "Dead animals or remains needing urgent removal",
     icon: <WarningIcon />,
   },
+  {
+    id: "human-remains",
+    title: "Human Body / Remains",
+    desc: "Emergency report for deceased human body found in public spaces",
+    icon: <SkullIcon />,
+    urgent: true,
+  },
 ];
 
 const METRICS = [
-  { label: "Avg. Response", value: "14 min" },
-  { label: "Today", value: "47" },
-  { label: "Resolved", value: "312" },
+  { label: "Avg. Response Time", value: "14 min" },
+  { label: "Reports Logged Today", value: "47" },
+  { label: "Resolved Cases", value: "312" },
 ];
 
 const STEPS = [
@@ -186,27 +210,35 @@ const STEPS = [
 
 type SuccessViewProps = {
   onReset: () => void;
+  isUrgent?: boolean;
 };
 
-const SuccessView = ({ onReset }: SuccessViewProps) => (
+const SuccessView = ({ onReset, isUrgent }: SuccessViewProps) => (
   <section className="flex min-h-screen w-full items-center justify-center bg-gradient-to-b from-emerald-50/50 to-white py-24 text-zinc-900">
-    <div className="mx-5 w-full max-w-md rounded-3xl border border-zinc-100 bg-white p-8 text-center">
-      <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
-        <CheckIcon />
+    <div className="mx-5 w-full max-w-md rounded-3xl border border-zinc-100 bg-white p-8 text-center shadow-xl">
+      <div
+        className={`mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl ${
+          isUrgent
+            ? "bg-rose-100 text-rose-600"
+            : "bg-emerald-100 text-[#35B548]"
+        }`}
+      >
+        {isUrgent ? <SkullIcon /> : <CheckIcon />}
       </div>
 
       <h2 className="mb-2 text-2xl font-bold tracking-tight text-zinc-900">
-        Report Received
+        {isUrgent ? "Emergency Dispatch Alerted" : "Report Received"}
       </h2>
       <p className="mb-8 text-sm leading-relaxed text-zinc-500">
-        Thank you. Your incident has been logged and assigned to the nearest
-        response team. Updates will be sent to your contact details if provided.
+        {isUrgent
+          ? "Your priority human remains report has been directly flagged to emergency services and municipal task forces for immediate containment and investigation."
+          : "Thank you. Your incident has been logged and assigned to the nearest response team. Updates will be sent to your contact details if provided."}
       </p>
 
       <button
         type="button"
         onClick={onReset}
-        className="w-full rounded-xl bg-emerald-600 py-3.5 text-sm font-medium text-white transition-all hover:bg-emerald-700"
+        className="w-full rounded-xl bg-[#35B548] py-3.5 text-sm font-medium text-white transition-all hover:bg-emerald-700"
       >
         Submit Another Report
       </button>
@@ -215,7 +247,7 @@ const SuccessView = ({ onReset }: SuccessViewProps) => (
 );
 
 /* -------------------------------------------------------------------------- */
-/*  Main Component                                                            */
+/*  Main Component - Centered Portal Layout                                  */
 /* -------------------------------------------------------------------------- */
 
 const IncidentReportingPage = () => {
@@ -227,13 +259,14 @@ const IncidentReportingPage = () => {
   const [submitted, setSubmitted] = useState(false);
 
   const isFormValid = Boolean(selectedType && description.trim());
+  const selectedIncidentObj = INCIDENT_TYPES.find((t) => t.id === selectedType);
+  const isUrgentSelected = selectedIncidentObj?.urgent;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!isFormValid) return;
 
     setIsSubmitting(true);
-    // Simulate API call
     setTimeout(() => {
       setIsSubmitting(false);
       setSubmitted(true);
@@ -249,248 +282,295 @@ const IncidentReportingPage = () => {
   };
 
   if (submitted) {
-    return <SuccessView onReset={handleReset} />;
+    return <SuccessView onReset={handleReset} isUrgent={isUrgentSelected} />;
   }
 
   return (
-    <div className="min-h-screen bg-zinc-50/50 text-zinc-900">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
-          {/* ------------------------------------------------------------------ */}
-          {/* Left Column                                                        */}
-          {/* ------------------------------------------------------------------ */}
-          <div className="space-y-8 lg:col-span-5 lg:sticky lg:top-12">
-            <div>
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-emerald-100/80 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                Citizen Rapid Response
-              </div>
+    <div className="min-h-screen bg-gradient-to-b from-zinc-50 via-white to-zinc-50 text-zinc-900">
+      {/* Hero Header Banner */}
+      <div className="bg-[#0e2418] text-white py-16 px-4 sm:px-6 lg:px-8 mb-12 rounded-b-[2.5rem] shadow-xl">
+        <div className="mx-auto max-w-4xl text-center space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-emerald-300 border border-emerald-500/20">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#35B548]" />
+            RIWAMA Citizen Rapid Response Portal
+          </div>
+          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Report Waste & Street Hazards
+          </h1>
+          <p className="text-sm sm:text-base text-zinc-300 max-w-2xl mx-auto leading-relaxed">
+            Spot illegal dumping, overflowing bins, hazardous materials, or
+            emergency street hazards? Log your report below for rapid municipal
+            dispatch.
+          </p>
+        </div>
 
-              <h1 className="mb-4 text-3xl font-extrabold leading-[1.15] tracking-tight text-zinc-900 sm:text-4xl">
-                Report Waste & Keep Your Community Clean.
-              </h1>
-              <p className="text-base leading-relaxed text-zinc-600">
-                Spot illegal dumping, overflowing bins, or hazardous materials?
-                Drop a report and our municipal response crews will act swiftly.
+        {/* Metrics Row */}
+        <div className="mx-auto max-w-4xl grid grid-cols-1 sm:grid-cols-3 gap-4 mt-10">
+          {METRICS.map((item) => (
+            <div
+              key={item.label}
+              className="bg-white/5 border border-white/10 rounded-2xl p-4 text-center backdrop-blur-sm"
+            >
+              <p className="text-2xl font-black text-[#bbf264]">{item.value}</p>
+              <p className="text-xs text-zinc-300 mt-1 font-medium">
+                {item.label}
               </p>
             </div>
+          ))}
+        </div>
+      </div>
 
-            {/* Metrics */}
-            <div className="grid grid-cols-3 gap-3">
-              {METRICS.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-2xl border border-zinc-200/80 bg-white p-4 "
-                >
-                  <p className="text-xl font-bold tracking-tight text-emerald-600">
-                    {item.value}
-                  </p>
-                  <p className="mt-0.5 text-xs font-medium text-zinc-500">
-                    {item.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {/* How it works */}
-            <div className="space-y-6 rounded-3xl bg-emerald-950 p-6 text-white sm:p-8">
-              <h2 className="text-lg font-bold tracking-tight">
-                How Resolution Works
-              </h2>
-              <div className="space-y-4">
-                {STEPS.map((item) => (
-                  <div key={item.step} className="flex items-start gap-4">
-                    <span className="font-mono text-sm font-bold text-emerald-400">
-                      {item.step}
-                    </span>
-                    <div>
-                      <h4 className="text-sm font-semibold text-white">
-                        {item.title}
-                      </h4>
-                      <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
-                        {item.text}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* ------------------------------------------------------------------ */}
-          {/* Right Column – Form                                                */}
-          {/* ------------------------------------------------------------------ */}
-          <div className="lg:col-span-7">
-            <form
-              onSubmit={handleSubmit}
-              className="space-y-6 rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 md:p-10"
-              noValidate
+      {/* Main Form & Flow Container */}
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 pb-20">
+        {/* Step Guide Bar */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+          {STEPS.map((item) => (
+            <div
+              key={item.step}
+              className="bg-white border border-zinc-200/80 rounded-2xl p-5 shadow-sm flex items-start gap-4"
             >
+              <span className="font-mono text-sm font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-[#35B548]">
+                {item.step}
+              </span>
               <div>
-                <h2 className="mb-1 text-xl font-bold tracking-tight text-zinc-900">
-                  Incident Report Form
-                </h2>
-                <p className="text-xs text-zinc-500">
-                  Provide as much accurate info as possible to accelerate
-                  dispatch.
+                <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900">
+                  {item.title}
+                </h4>
+                <p className="text-xs text-zinc-500 mt-1 leading-snug">
+                  {item.text}
                 </p>
               </div>
+            </div>
+          ))}
+        </div>
 
-              {/* 1. Incident Type */}
-              <fieldset className="space-y-2">
-                <legend className="block text-xs font-bold uppercase tracking-wider text-zinc-500">
-                  1. Select Incident Type{" "}
-                  <span className="text-emerald-600">*</span>
-                </legend>
+        {/* Form Card */}
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white border border-zinc-200/80 rounded-3xl p-6 sm:p-10 shadow-xl shadow-zinc-950/5 space-y-8"
+          noValidate
+        >
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-zinc-900">
+              Incident Report Form
+            </h2>
+            <p className="text-xs text-zinc-500 mt-1">
+              Provide accurate information to accelerate priority municipal
+              dispatch.
+            </p>
+          </div>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {INCIDENT_TYPES.map((type) => {
-                    const isSelected = selectedType === type.id;
-                    return (
-                      <button
-                        key={type.id}
-                        type="button"
-                        onClick={() => setSelectedType(type.id)}
-                        aria-pressed={isSelected}
-                        className={`flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-all ${
-                          isSelected
-                            ? "border-emerald-600 bg-emerald-50/40 ring-2 ring-emerald-600/10"
-                            : "border-zinc-200 bg-white hover:border-zinc-300"
+          {/* 1. Incident Type */}
+          <fieldset className="space-y-3">
+            <legend className="block text-xs font-bold uppercase tracking-wider text-zinc-500">
+              1. Select Incident Type <span className="text-[#35B548]">*</span>
+            </legend>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {INCIDENT_TYPES.map((type) => {
+                const isSelected = selectedType === type.id;
+                const isUrgentCard = type.urgent;
+                return (
+                  <button
+                    key={type.id}
+                    type="button"
+                    onClick={() => setSelectedType(type.id)}
+                    aria-pressed={isSelected}
+                    className={`flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-all ${
+                      isUrgentCard ? "sm:col-span-2" : ""
+                    } ${
+                      isSelected
+                        ? isUrgentCard
+                          ? "border-rose-500 bg-rose-50/50 ring-2 ring-rose-500/20"
+                          : "border-[#35B548] bg-emerald-50/40 ring-2 ring-[#35B548]/10"
+                        : isUrgentCard
+                        ? "border-rose-200 bg-rose-50/20 hover:border-rose-300"
+                        : "border-zinc-200 bg-white hover:border-zinc-300"
+                    }`}
+                  >
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                        isSelected
+                          ? isUrgentCard
+                            ? "bg-rose-600 text-white"
+                            : "bg-[#35B548] text-white"
+                          : isUrgentCard
+                          ? "bg-rose-100 text-rose-600"
+                          : "bg-zinc-100 text-zinc-500"
+                      }`}
+                    >
+                      {type.icon}
+                    </div>
+                    <div>
+                      <p
+                        className={`text-sm font-semibold ${
+                          isUrgentCard ? "text-rose-900" : "text-zinc-900"
                         }`}
                       >
-                        <div
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                            isSelected
-                              ? "bg-emerald-600 text-white"
-                              : "bg-zinc-100 text-zinc-500"
-                          }`}
-                        >
-                          {type.icon}
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold text-zinc-900">
-                            {type.title}
-                          </p>
-                          <p className="mt-0.5 text-xs leading-snug text-zinc-500">
-                            {type.desc}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
+                        {type.title}{" "}
+                        {isUrgentCard && (
+                          <span className="ml-1.5 rounded-md bg-rose-200 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-800">
+                            Emergency
+                          </span>
+                        )}
+                      </p>
+                      <p
+                        className={`mt-0.5 text-xs leading-snug ${
+                          isUrgentCard ? "text-rose-700/80" : "text-zinc-500"
+                        }`}
+                      >
+                        {type.desc}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {/* Dynamic Emergency Callout Banner */}
+          {isUrgentSelected && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-900">
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 shrink-0 text-rose-600">
+                  <SkullIcon />
                 </div>
-              </fieldset>
-
-              {/* 2. Description */}
-              <div className="space-y-2">
-                <label
-                  htmlFor="description"
-                  className="block text-xs font-bold uppercase tracking-wider text-zinc-500"
-                >
-                  2. Description <span className="text-emerald-600">*</span>
-                </label>
-                <textarea
-                  id="description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  rows={3}
-                  placeholder="Describe size, contents, or immediate safety hazards..."
-                  required
-                  className="w-full resize-none rounded-2xl border border-zinc-200 bg-zinc-50/50 px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                />
-              </div>
-
-              {/* 3. Location */}
-              <div className="space-y-2">
-                <label
-                  htmlFor="location"
-                  className="block text-xs font-bold uppercase tracking-wider text-zinc-500"
-                >
-                  3. Location / Landmark
-                </label>
-                <input
-                  id="location"
-                  type="text"
-                  value={locationNote}
-                  onChange={(e) => setLocationNote(e.target.value)}
-                  placeholder="e.g., Near Trans-Amadi market gate, opposite blue kiosk"
-                  className="w-full rounded-2xl border border-zinc-200 bg-zinc-50/50 px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                />
-              </div>
-
-              {/* 4. Contact */}
-              <div className="space-y-2">
-                <label
-                  htmlFor="contact"
-                  className="block text-xs font-bold uppercase tracking-wider text-zinc-500"
-                >
-                  4. Contact Info{" "}
-                  <span className="font-normal lowercase text-zinc-400">
-                    (optional for updates)
-                  </span>
-                </label>
-                <input
-                  id="contact"
-                  type="text"
-                  value={contact}
-                  onChange={(e) => setContact(e.target.value)}
-                  placeholder="Phone number or email address"
-                  className="w-full rounded-2xl border border-zinc-200 bg-zinc-50/50 px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                />
-              </div>
-
-              {/* 5. Photo (visual only) */}
-              <div className="space-y-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500">
-                  5. Photo Attachment{" "}
-                  <span className="font-normal lowercase text-zinc-400">
-                    (recommended)
-                  </span>
-                </label>
-                <div
-                  role="button"
-                  tabIndex={0}
-                  className="group cursor-pointer rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50/50 p-6 text-center transition-all hover:border-emerald-600/50"
-                >
-                  <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100/70 text-emerald-600 transition-transform group-hover:scale-105">
-                    <PhotoIcon />
-                  </div>
-                  <p className="text-sm font-medium text-zinc-700">
-                    Click or drop photo here
-                  </p>
-                  <p className="mt-0.5 text-xs text-zinc-400">
-                    Supports JPG, PNG up to 8MB
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-rose-900">
+                    Critical Incident Notice
+                  </h4>
+                  <p className="mt-1 text-xs leading-relaxed text-rose-700">
+                    Reporting human remains requires immediate law enforcement
+                    and forensic dispatch. Please ensure your location details
+                    are exact and keep your contact line open.
                   </p>
                 </div>
               </div>
+            </div>
+          )}
 
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={!isFormValid || isSubmitting}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-4 text-sm font-semibold text-white transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-zinc-200"
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* 2. Description */}
+            <div className="space-y-2 md:col-span-2">
+              <label
+                htmlFor="description"
+                className="block text-xs font-bold uppercase tracking-wider text-zinc-500"
               >
-                {isSubmitting ? (
-                  <>
-                    <SpinnerIcon />
-                    Submitting Report...
-                  </>
-                ) : (
-                  <>
-                    Submit Incident Report
-                    <ArrowRightIcon />
-                  </>
-                )}
-              </button>
+                2. Description <span className="text-[#35B548]">*</span>
+              </label>
+              <textarea
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={3}
+                placeholder={
+                  isUrgentSelected
+                    ? "Describe exact condition, positioning, environment, or safety parameters..."
+                    : "Describe size, contents, or immediate safety hazards..."
+                }
+                required
+                className="w-full resize-none rounded-2xl border border-zinc-200 bg-zinc-50/50 px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:border-[#35B548] focus:outline-none focus:ring-2 focus:ring-[#35B548]/20"
+              />
+            </div>
 
-              <p className="text-center text-[11px] leading-relaxed text-zinc-400">
-                Reports are reviewed by municipal dispatch. For critical
-                life-threatening hazards, call local emergency services
-                directly.
-              </p>
-            </form>
+            {/* 3. Location */}
+            <div className="space-y-2">
+              <label
+                htmlFor="location"
+                className="block text-xs font-bold uppercase tracking-wider text-zinc-500"
+              >
+                3. Location / Landmark
+              </label>
+              <input
+                id="location"
+                type="text"
+                value={locationNote}
+                onChange={(e) => setLocationNote(e.target.value)}
+                placeholder="e.g., Near Trans-Amadi market gate"
+                className="w-full rounded-2xl border border-zinc-200 bg-zinc-50/50 px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:border-[#35B548] focus:outline-none focus:ring-2 focus:ring-[#35B548]/20"
+              />
+            </div>
+
+            {/* 4. Contact */}
+            <div className="space-y-2">
+              <label
+                htmlFor="contact"
+                className="block text-xs font-bold uppercase tracking-wider text-zinc-500"
+              >
+                4. Contact Info{" "}
+                <span className="font-normal lowercase text-zinc-400">
+                  {isUrgentSelected ? "(strongly recommended)" : "(optional)"}
+                </span>
+              </label>
+              <input
+                id="contact"
+                type="text"
+                value={contact}
+                onChange={(e) => setContact(e.target.value)}
+                placeholder="Phone number or email"
+                className="w-full rounded-2xl border border-zinc-200 bg-zinc-50/50 px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 transition-all focus:border-[#35B548] focus:outline-none focus:ring-2 focus:ring-[#35B548]/20"
+              />
+            </div>
           </div>
-        </div>
+
+          {/* 5. Photo */}
+          <div className="space-y-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500">
+              5. Photo Attachment{" "}
+              <span className="font-normal lowercase text-zinc-400">
+                (recommended)
+              </span>
+            </label>
+            <div
+              role="button"
+              tabIndex={0}
+              className="group cursor-pointer rounded-2xl border-2 border-dashed border-zinc-200 bg-zinc-50/50 p-6 text-center transition-all hover:border-[#35B548]/50"
+            >
+              <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100/70 text-[#35B548] transition-transform group-hover:scale-105">
+                <PhotoIcon />
+              </div>
+              <p className="text-sm font-medium text-zinc-700">
+                Click or drop photo here
+              </p>
+              <p className="mt-0.5 text-xs text-zinc-400">
+                Supports JPG, PNG up to 8MB
+              </p>
+            </div>
+          </div>
+
+          {/* Submit */}
+          <button
+            type="submit"
+            disabled={!isFormValid || isSubmitting}
+            className={`flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed disabled:bg-zinc-200 ${
+              isUrgentSelected
+                ? "bg-rose-600 hover:bg-rose-700 shadow-lg shadow-rose-600/20"
+                : "bg-[#35B548] hover:bg-emerald-700 shadow-lg shadow-emerald-600/20"
+            }`}
+          >
+            {isSubmitting ? (
+              <>
+                <SpinnerIcon />
+                {isUrgentSelected
+                  ? "Dispatching Emergency Units..."
+                  : "Submitting Report..."}
+              </>
+            ) : (
+              <>
+                {isUrgentSelected
+                  ? "Submit Priority Emergency Report"
+                  : "Submit Incident Report"}
+                <ArrowRightIcon />
+              </>
+            )}
+          </button>
+
+          <p className="text-center text-[11px] leading-relaxed text-zinc-400">
+            Reports are reviewed by municipal dispatch. For critical
+            life-threatening hazards or immediate emergency intervention, call
+            local emergency services directly.
+          </p>
+        </form>
       </div>
     </div>
   );

@@ -28,8 +28,8 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 px-4 sm:px-8 pt-4 pb-2 transition-all">
-      <nav className="max-w-7xl mx-auto bg-white/75 backdrop-blur-xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-2xl px-4 sm:px-6 py-2.5">
+    <header className="fixed top-0 left-0 w-full z-50 pt-4 px-4 sm:px-8 transition-all">
+      <nav className="max-w-7xl mx-auto bg-white/90 backdrop-blur-2xl border-2 border-gray-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-full px-4 sm:px-6 py-2.5">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <a
@@ -37,7 +37,13 @@ const Navbar = () => {
             onClick={(e) => scrollToSection(e, "home")}
             className="flex items-center gap-3 group cursor-pointer"
           >
-            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 group-hover:scale-105 group-hover:rotate-3 transition-all duration-300">
+            <div
+              className="relative w-10 h-10 rounded-full flex items-center justify-center text-white shadow-lg group-hover:scale-105 group-hover:rotate-3 transition-all duration-300"
+              style={{
+                backgroundColor: "#35B548",
+                boxShadow: "0 10px 25px -5px rgba(53, 181, 72, 0.3)",
+              }}
+            >
               <svg
                 className="w-5 h-5 text-white"
                 fill="none"
@@ -53,17 +59,20 @@ const Navbar = () => {
               </svg>
             </div>
             <div className="flex flex-col">
-              <span className="text-lg font-bold bg-gradient-to-r from-emerald-950 via-emerald-800 to-teal-700 bg-clip-text text-transparent tracking-tight leading-none">
-                RIWAMA PORTAL
+              <span className="text-lg font-extrabold tracking-tight leading-none text-gray-900">
+                RIWAMA
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-600/80 mt-0.5">
-                Eco Platform
+              <span
+                className="text-[10px] font-semibold uppercase tracking-wider mt-0.5"
+                style={{ color: "#35B548" }}
+              >
+                Port Harcourt
               </span>
             </div>
           </a>
 
           {/* Desktop Navigation (Sliding Pill Indicator) */}
-          <div className="hidden lg:flex items-center gap-1 bg-gray-100/70 p-1.5 rounded-xl border border-gray-200/50">
+          <div className="hidden lg:flex items-center gap-1 bg-gray-100/80 p-1.5 rounded-full border border-gray-200/50">
             {navLinks.map((link) => {
               const active = activeSection === link.id;
               return (
@@ -71,16 +80,16 @@ const Navbar = () => {
                   key={link.id}
                   href={`#${link.id}`}
                   onClick={(e) => scrollToSection(e, link.id)}
-                  className={`relative px-4 py-2 rounded-lg text-xs font-semibold transition-colors duration-200 cursor-pointer ${
+                  className={`relative px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer ${
                     active
-                      ? "text-emerald-950"
+                      ? "text-gray-900"
                       : "text-gray-500 hover:text-gray-900"
                   }`}
                 >
                   {active && (
                     <motion.div
                       layoutId="activeTab"
-                      className="absolute inset-0 bg-white rounded-lg shadow-sm border border-black/5"
+                      className="absolute inset-0 bg-white rounded-full shadow-sm border border-black/5"
                       transition={{
                         type: "spring",
                         stiffness: 380,
@@ -94,57 +103,12 @@ const Navbar = () => {
             })}
           </div>
 
-          {/* Right Action Icons & Profile */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Notification Bell */}
-            <button
-              aria-label="Notifications"
-              className="relative p-2.5 rounded-xl text-gray-500 hover:bg-emerald-50 hover:text-emerald-700 transition-all active:scale-95"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.8}
-                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                />
-              </svg>
-              <span className="absolute top-2 right-2 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-            </button>
-
-            <div className="h-5 w-[1px] bg-gray-200 hidden sm:block"></div>
-
-            {/* User Profile */}
-            <div className="flex items-center gap-2.5 pl-1 pr-3 py-1 rounded-full hover:bg-gray-100/80 transition-all cursor-pointer group">
-              <div className="relative">
-                <div className="w-8 h-8 rounded-full bg-emerald-950 text-emerald-200 font-bold text-xs flex items-center justify-center ring-2 ring-emerald-500/30 group-hover:ring-emerald-500 transition-all">
-                  JD
-                </div>
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
-              </div>
-              <div className="hidden sm:block text-left">
-                <p className="text-xs font-bold text-gray-800 group-hover:text-emerald-950 transition-colors">
-                  John Doe
-                </p>
-                <p className="text-[10px] font-medium text-gray-400">
-                  Administrator
-                </p>
-              </div>
-            </div>
-
-            {/* Mobile Menu Toggle Button */}
+          {/* Right Action: Mobile Menu Toggle Button Only */}
+          <div className="flex items-center lg:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Toggle Navigation Menu"
-              className="lg:hidden p-2.5 rounded-xl text-gray-600 hover:bg-gray-100 transition-colors active:scale-95"
+              className="p-2.5 rounded-full text-gray-600 hover:bg-gray-100 transition-colors active:scale-95"
             >
               <svg
                 className="w-5 h-5"
@@ -182,7 +146,7 @@ const Navbar = () => {
               transition={{ duration: 0.25, ease: "easeInOut" }}
               className="lg:hidden overflow-hidden"
             >
-              <div className="pt-4 pb-2 space-y-1 border-t border-gray-100 mt-3">
+              <div className="pt-4 pb-2 space-y-1 border-t border-gray-100 mt-3 px-2">
                 {navLinks.map((link) => {
                   const active = activeSection === link.id;
                   return (
@@ -190,15 +154,18 @@ const Navbar = () => {
                       key={link.id}
                       href={`#${link.id}`}
                       onClick={(e) => scrollToSection(e, link.id)}
-                      className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                      className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium transition-all cursor-pointer ${
                         active
-                          ? "bg-emerald-50 text-emerald-900 font-semibold"
+                          ? "bg-[#35B548]/10 text-[#35B548] font-semibold"
                           : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                       }`}
                     >
                       <span>{link.name}</span>
                       {active && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        <span
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ backgroundColor: "#35B548" }}
+                        ></span>
                       )}
                     </a>
                   );

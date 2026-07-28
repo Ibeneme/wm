@@ -32,7 +32,7 @@ const WasteAnalysis = () => {
           {/* Left Column: Text & Context */}
           <div className="flex-1 w-full">
             <div className="flex items-center gap-3 bg-white border border-gray-100 shadow-sm rounded-full p-1 pr-4 w-fit mb-8">
-              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-emerald-600 text-white text-xs font-bold">
+              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-[#35B548] text-white text-xs font-bold">
                 02
               </span>
               <span className="text-sm font-semibold text-gray-800 tracking-wide">
@@ -51,7 +51,7 @@ const WasteAnalysis = () => {
               metrics and route optimizations.
             </p>
 
-            <button className="inline-flex items-center gap-2 text-emerald-600 font-semibold hover:text-emerald-700 transition-colors">
+            <button className="inline-flex items-center gap-2 text-[#35B548] font-semibold hover:text-emerald-700 transition-colors">
               View Live Dashboard
               <svg
                 className="w-5 h-5"
@@ -92,7 +92,7 @@ const WasteAnalysis = () => {
                   </div>
                   <div
                     className={`inline-flex items-center text-sm font-medium ${
-                      stat.isPositive ? "text-emerald-600" : "text-red-500"
+                      stat.isPositive ? "text-[#35B548]" : "text-red-500"
                     }`}
                   >
                     {stat.isPositive ? (

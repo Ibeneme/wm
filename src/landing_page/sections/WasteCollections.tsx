@@ -54,7 +54,7 @@ const WasteCollections = () => {
 
             {/* Heading */}
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-medium tracking-tight text-gray-900 leading-tight mb-6">
-              <span className="text-emerald-500">Keep It Clean:</span> <br />
+              <span className="text-[#35B548]">Keep It Clean:</span> <br />
               Upcoming Pickup Schedule
             </h2>
 

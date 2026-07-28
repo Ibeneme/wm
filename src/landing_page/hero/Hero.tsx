@@ -4,14 +4,14 @@ const Hero = () => {
   return (
     <section className="bg-white overflow-hidden">
       {/* Top Hero Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-24 pb-16 text-center">
+      <div className="max-w-4xl mx-auto px-4 pt-[160px] sm:px-6 pt-24 pb-16 text-center">
         {/* Small label */}
         <div
           className="inline-flex p-1 px-2 rounded-full items-center gap-2 text-sm  font-medium mb-1 opacity-0 animate-[fadeInUp_0.6s_ease-out_forwards]"
           style={{
             animationDelay: "0ms",
-            background: "#0B532B21",
-            color: "green",
+            background: "#35B54821",
+            color: "#35B548",
           }}
         >
           Smart Waste Management
@@ -23,7 +23,8 @@ const Hero = () => {
           style={{ animationDelay: "120ms" }}
         >
           Waste Management and
-          <br />a Cleaner <span style={{ color: "green" }}>Garden City. </span>
+          <br />a Cleaner{" "}
+          <span style={{ color: "#35B548" }}>Garden City. </span>
         </h1>
 
         {/* Subtitle */}

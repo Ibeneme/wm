@@ -187,7 +187,7 @@ const WasteReports = () => {
 
                 {/* Quote */}
                 <svg
-                  className="w-8 h-8 text-emerald-500 mb-4 opacity-50"
+                  className="w-8 h-8 text-[#35B548] mb-4 opacity-50"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
