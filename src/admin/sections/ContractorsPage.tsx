@@ -18,7 +18,6 @@ import {
   Car,
   BadgeCheck,
   Clock,
-  Fuel,
 } from "lucide-react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────

@@ -9,7 +9,6 @@ import {
   TrendingUp,
   TrendingDown,
   Calendar,
-  Filter,
   ChevronDown,
   AlertCircle,
   Package,
@@ -219,7 +218,6 @@ const statusDot: Record<ZoneStatus, string> = {
 // --------------------------------------------------
 export const CollectionsPage: React.FC = () => {
   const [selectedRegion, setSelectedRegion] = useState("All");
-  const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
 
   const regions = useMemo(() => {
     const unique = Array.from(new Set(zonesData.map((z) => z.region)));

@@ -13,14 +13,7 @@ const App = () => {
       {!isAdminRoute && <Navbar />}
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route
-          path="/admin"
-          element={
-            <div style={{ padingTop: -48,}}>
-              <Dashboard />
-            </div>
-          }
-        />
+        <Route path="/admin" element={<Dashboard />} />
       </Routes>
       {!isAdminRoute && <Footer />}
     </div>
