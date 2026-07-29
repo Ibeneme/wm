@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import {
   Plus,
   Search,
@@ -465,7 +466,7 @@ const ContractorDetail: React.FC<{
       {/* Profile + License row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Profile card */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 p-6  space-y-5">
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 p-6 space-y-5">
           <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
             <Users className="w-4 h-4 text-gray-400" />
             Company Profile
@@ -573,7 +574,7 @@ const ContractorDetail: React.FC<{
         </div>
 
         {/* License card */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-6  space-y-4">
+        <div className="bg-white rounded-2xl border border-gray-100 p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
               <FileText className="w-4 h-4 text-gray-400" />
@@ -660,7 +661,7 @@ const ContractorDetail: React.FC<{
       </div>
 
       {/* Vehicles section */}
-      <div className="bg-white rounded-2xl border border-gray-100  overflow-hidden">
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
@@ -902,40 +903,48 @@ export const ContractorsPage: React.FC = () => {
           onBack={() => setSelectedId(null)}
           onDelete={(id) => setDeleteId(id)}
         />
-        {deleteId && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div
-              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-              onClick={() => setDeleteId(null)}
-            />
-            <div className="relative bg-white rounded-2xl  w-full max-w-sm p-6 text-center">
-              <div className="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4">
-                <Trash2 className="w-5 h-5" />
+
+        {/* Delete Confirm Modal (Detail view) */}
+        {typeof document !== "undefined" &&
+          deleteId &&
+          createPortal(
+            <>
+              <div
+                className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm"
+                onClick={() => setDeleteId(null)}
+              />
+              <div className="fixed inset-0 z-[101] flex items-center justify-center p-4 pointer-events-none">
+                <div className="relative bg-white rounded-2xl w-full max-w-sm p-6 text-center pointer-events-auto shadow-2xl">
+                  <div className="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4">
+                    <Trash2 className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-900">
+                    Remove Contractor?
+                  </h3>
+                  <p className="text-sm text-gray-500 mt-2">
+                    This will permanently remove the partner and all fleet
+                    records from the local network. This action cannot be
+                    undone.
+                  </p>
+                  <div className="flex gap-3 mt-6">
+                    <button
+                      onClick={() => setDeleteId(null)}
+                      className="flex-1 py-2.5 rounded-full border border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={() => handleDelete(deleteId)}
+                      className="flex-1 py-2.5 rounded-full bg-red-600 text-white text-sm font-bold hover:bg-red-700"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
               </div>
-              <h3 className="text-lg font-bold text-gray-900">
-                Remove Contractor?
-              </h3>
-              <p className="text-sm text-gray-500 mt-2">
-                This will permanently remove the partner and all fleet records
-                from the local network. This action cannot be undone.
-              </p>
-              <div className="flex gap-3 mt-6">
-                <button
-                  onClick={() => setDeleteId(null)}
-                  className="flex-1 py-2.5 rounded-full border border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => handleDelete(deleteId)}
-                  className="flex-1 py-2.5 rounded-full bg-red-600 text-white text-sm font-bold hover:bg-red-700"
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+            </>,
+            document.body
+          )}
       </>
     );
   }
@@ -1021,7 +1030,7 @@ export const ContractorsPage: React.FC = () => {
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-2xl border border-gray-100 p-6 ">
+        <div className="bg-white rounded-2xl border border-gray-100 p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
               <h3 className="text-sm font-bold text-gray-900">
@@ -1042,7 +1051,7 @@ export const ContractorsPage: React.FC = () => {
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-gray-100 p-6 ">
+        <div className="bg-white rounded-2xl border border-gray-100 p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
               <h3 className="text-sm font-bold text-gray-900">
@@ -1065,7 +1074,7 @@ export const ContractorsPage: React.FC = () => {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-gray-100  overflow-hidden">
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
         <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
           <div className="relative flex-1 max-w-sm">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -1221,241 +1230,262 @@ export const ContractorsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Add Modal */}
-      {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={() => setShowModal(false)}
-          />
-          <div className="relative bg-white rounded-3xl  w-full max-w-lg overflow-hidden max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 sticky top-0 bg-white z-10">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900">
-                  Onboard Contractor
-                </h3>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  Add a new hauling partner to the RIWAMA network
-                </p>
-              </div>
-              <button
-                onClick={() => setShowModal(false)}
-                className="p-2 rounded-xl hover:bg-gray-100 text-gray-400"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {/* ── Add / Onboard Modal (createPortal) ── */}
+      {typeof document !== "undefined" &&
+        showModal &&
+        createPortal(
+          <>
+            {/* Backdrop */}
+            <div
+              className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm"
+              onClick={() => setShowModal(false)}
+            />
 
-            <form onSubmit={handleAdd} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-500 mb-1.5">
-                  Company Name *
-                </label>
-                <input
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. GreenHaul Eco Logistics"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-500 mb-1.5">
-                  Director / Managing Partner *
-                </label>
-                <input
-                  required
-                  value={form.director}
-                  onChange={(e) =>
-                    setForm({ ...form, director: e.target.value })
-                  }
-                  placeholder="e.g. Chinedu Okoro"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 mb-1.5">
-                    Contact Email *
-                  </label>
-                  <input
-                    required
-                    type="email"
-                    value={form.contactEmail}
-                    onChange={(e) =>
-                      setForm({ ...form, contactEmail: e.target.value })
-                    }
-                    placeholder="ops@company.ng"
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
-                  />
+            {/* Centering wrapper */}
+            <div className="fixed inset-0 z-[101] flex items-center justify-center p-4 pointer-events-none">
+              <div className="relative bg-white rounded-3xl w-full max-w-lg overflow-hidden max-h-[90vh] overflow-y-auto pointer-events-auto shadow-2xl">
+                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 sticky top-0 bg-white z-10">
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900">
+                      Onboard Contractor
+                    </h3>
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      Add a new hauling partner to the RIWAMA network
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowModal(false)}
+                    className="p-2 rounded-xl hover:bg-gray-100 text-gray-400"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 mb-1.5">
-                    Phone
-                  </label>
-                  <input
-                    value={form.contactPhone}
-                    onChange={(e) =>
-                      setForm({ ...form, contactPhone: e.target.value })
-                    }
-                    placeholder="+234 803 000 0000"
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
-                  />
-                </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-500 mb-1.5">
-                  Office Address
-                </label>
-                <input
-                  value={form.address}
-                  onChange={(e) =>
-                    setForm({ ...form, address: e.target.value })
-                  }
-                  placeholder="e.g. 14 Trans-Amadi Industrial Layout"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
-                />
-              </div>
+                <form onSubmit={handleAdd} className="p-6 space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5">
+                      Company Name *
+                    </label>
+                    <input
+                      required
+                      value={form.name}
+                      onChange={(e) =>
+                        setForm({ ...form, name: e.target.value })
+                      }
+                      placeholder="e.g. GreenHaul Eco Logistics"
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-500 mb-1.5">
-                  Assigned Region
-                </label>
-                <select
-                  value={form.region}
-                  onChange={(e) => setForm({ ...form, region: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548] bg-white"
-                >
-                  {REGIONS.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5">
+                      Director / Managing Partner *
+                    </label>
+                    <input
+                      required
+                      value={form.director}
+                      onChange={(e) =>
+                        setForm({ ...form, director: e.target.value })
+                      }
+                      placeholder="e.g. Chinedu Okoro"
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 mb-1.5">
-                    Active Trucks
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={100}
-                    value={form.activeTrucks}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        activeTrucks: Number(e.target.value),
-                      })
-                    }
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-500 mb-1.5">
-                    Compliance %
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    step={0.1}
-                    value={form.complianceRate}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        complianceRate: Number(e.target.value),
-                      })
-                    }
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
-                  />
-                </div>
-              </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-1.5">
+                        Contact Email *
+                      </label>
+                      <input
+                        required
+                        type="email"
+                        value={form.contactEmail}
+                        onChange={(e) =>
+                          setForm({ ...form, contactEmail: e.target.value })
+                        }
+                        placeholder="ops@company.ng"
+                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-1.5">
+                        Phone
+                      </label>
+                      <input
+                        value={form.contactPhone}
+                        onChange={(e) =>
+                          setForm({ ...form, contactPhone: e.target.value })
+                        }
+                        placeholder="+234 803 000 0000"
+                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
+                      />
+                    </div>
+                  </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-500 mb-1.5">
-                  Status
-                </label>
-                <div className="flex gap-2">
-                  {(
-                    ["Active", "Maintenance", "Suspended"] as ContractorStatus[]
-                  ).map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setForm({ ...form, status: s })}
-                      className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-colors ${
-                        form.status === s
-                          ? "bg-gray-900 text-white border-gray-900"
-                          : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
-                      }`}
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5">
+                      Office Address
+                    </label>
+                    <input
+                      value={form.address}
+                      onChange={(e) =>
+                        setForm({ ...form, address: e.target.value })
+                      }
+                      placeholder="e.g. 14 Trans-Amadi Industrial Layout"
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5">
+                      Assigned Region
+                    </label>
+                    <select
+                      value={form.region}
+                      onChange={(e) =>
+                        setForm({ ...form, region: e.target.value })
+                      }
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548] bg-white"
                     >
-                      {s}
+                      {REGIONS.map((r) => (
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-1.5">
+                        Active Trucks
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={100}
+                        value={form.activeTrucks}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            activeTrucks: Number(e.target.value),
+                          })
+                        }
+                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-gray-500 mb-1.5">
+                        Compliance %
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.1}
+                        value={form.complianceRate}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            complianceRate: Number(e.target.value),
+                          })
+                        }
+                        className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#35B548]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-500 mb-1.5">
+                      Status
+                    </label>
+                    <div className="flex gap-2">
+                      {(
+                        [
+                          "Active",
+                          "Maintenance",
+                          "Suspended",
+                        ] as ContractorStatus[]
+                      ).map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => setForm({ ...form, status: s })}
+                          className={`flex-1 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                            form.status === s
+                              ? "bg-gray-900 text-white border-gray-900"
+                              : "bg-white text-gray-600 border-gray-200 hover:border-gray-300"
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowModal(false)}
+                      className="flex-1 py-2.5 rounded-full border border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50"
+                    >
+                      Cancel
                     </button>
-                  ))}
+                    <button
+                      type="submit"
+                      className="flex-1 py-2.5 rounded-full bg-[#35B548] text-white text-sm font-bold hover:bg-emerald-600"
+                    >
+                      Add to Network
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </>,
+          document.body
+        )}
+
+      {/* ── Delete Confirm Modal (List view) ── */}
+      {typeof document !== "undefined" &&
+        deleteId &&
+        createPortal(
+          <>
+            <div
+              className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm"
+              onClick={() => setDeleteId(null)}
+            />
+            <div className="fixed inset-0 z-[101] flex items-center justify-center p-4 pointer-events-none">
+              <div className="relative bg-white rounded-2xl w-full max-w-sm p-6 text-center pointer-events-auto shadow-2xl">
+                <div className="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <h3 className="text-lg font-bold text-gray-900">
+                  Remove Contractor?
+                </h3>
+                <p className="text-sm text-gray-500 mt-2">
+                  This will permanently remove the partner and all fleet records
+                  from the local network. This action cannot be undone.
+                </p>
+                <div className="flex gap-3 mt-6">
+                  <button
+                    onClick={() => setDeleteId(null)}
+                    className="flex-1 py-2.5 rounded-full border border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => handleDelete(deleteId)}
+                    className="flex-1 py-2.5 rounded-full bg-red-600 text-white text-sm font-bold hover:bg-red-700"
+                  >
+                    Remove
+                  </button>
                 </div>
               </div>
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="flex-1 py-2.5 rounded-full border border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 rounded-full bg-[#35B548] text-white text-sm font-bold hover:bg-emerald-600 "
-                >
-                  Add to Network
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Delete Confirm */}
-      {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={() => setDeleteId(null)}
-          />
-          <div className="relative bg-white rounded-2xl  w-full max-w-sm p-6 text-center">
-            <div className="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4">
-              <Trash2 className="w-5 h-5" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900">
-              Remove Contractor?
-            </h3>
-            <p className="text-sm text-gray-500 mt-2">
-              This will permanently remove the partner and all fleet records
-              from the local network. This action cannot be undone.
-            </p>
-            <div className="flex gap-3 mt-6">
-              <button
-                onClick={() => setDeleteId(null)}
-                className="flex-1 py-2.5 rounded-full border border-gray-200 text-sm font-bold text-gray-600 hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => handleDelete(deleteId)}
-                className="flex-1 py-2.5 rounded-full bg-red-600 text-white text-sm font-bold hover:bg-red-700"
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </>,
+          document.body
+        )}
     </div>
   );
 };

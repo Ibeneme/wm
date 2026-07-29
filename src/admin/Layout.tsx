@@ -1,15 +1,13 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Trash2,
+  Recycle,
   BarChart3,
   Briefcase,
   AlertTriangle,
   FileText,
   Settings,
   Search,
-//   Bell,
-//   Plus,
   Menu,
   X,
   ChevronLeft,
@@ -89,7 +87,7 @@ export const DashboardLayout: React.FC<LayoutProps> = ({
             >
               <div className="flex items-center gap-3 overflow-hidden">
                 <div className="w-10 h-10 rounded-2xl bg-[#35B548] text-white flex items-center justify-center shrink-0">
-                  <Trash2 className="w-5 h-5" />
+                  <Recycle className="w-5 h-5" />
                 </div>
                 {sidebarOpen && (
                   <span className="font-bold text-lg tracking-tight whitespace-nowrap">
@@ -221,7 +219,7 @@ export const DashboardLayout: React.FC<LayoutProps> = ({
                 <div className="flex items-center justify-between pb-6 border-b border-gray-100">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-[#35B548] text-white flex items-center justify-center">
-                      <Trash2 className="w-5 h-5" />
+                      <Recycle className="w-5 h-5" />
                     </div>
                     <span className="font-bold text-lg">
                       RIWAMA<span className="text-[#35B548]">ADMIN</span>
@@ -304,16 +302,6 @@ export const DashboardLayout: React.FC<LayoutProps> = ({
               />
             </div>
           </div>
-          {/* <div className="flex items-center gap-3">
-            <button className="relative p-2.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#35B548]" />
-            </button>
-            <button className="hidden sm:flex items-center gap-2 bg-gray-900 hover:bg-black text-white px-5 py-2.5 rounded-full text-xs font-semibold transition-all ">
-              <Plus className="w-4 h-4" />
-              <span>Schedule Pickup</span>
-            </button>
-          </div> */}
         </header>
 
         {/* Only this area scrolls */}
