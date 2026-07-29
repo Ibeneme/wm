@@ -1,10 +1,8 @@
 import React, { useState, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Users,
   Search,
-  Plus,
   X,
   MapPin,
   Mail,
