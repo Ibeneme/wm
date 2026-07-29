@@ -5,6 +5,7 @@ import { ContractorsPage } from "./sections/ContractorsPage";
 import { IncidentsPage } from "./sections/IncidentsPage";
 import { ReportsPage } from "./sections/ReportsPage";
 import { SettingsPage } from "./sections/SettingsPage";
+import { StaffRegistryPage } from "./sections/StaffRegistryPage";
 
 export const DashboardApp: React.FC = () => {
   const [activeTab, setActiveTab] = useState<DashboardTab>("collections");
@@ -16,6 +17,7 @@ export const DashboardApp: React.FC = () => {
       {activeTab === "incidents" && <IncidentsPage />}
       {activeTab === "reports" && <ReportsPage />}
       {activeTab === "settings" && <SettingsPage />}
+      {activeTab === "staff" && <StaffRegistryPage />}
     </DashboardLayout>
   );
 };

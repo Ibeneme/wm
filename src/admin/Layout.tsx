@@ -12,6 +12,7 @@ import {
   X,
   ChevronLeft,
   MoreVertical,
+  Users,
 } from "lucide-react";
 
 // Explicitly export the union type
@@ -20,6 +21,7 @@ export type DashboardTab =
   | "contractors"
   | "incidents"
   | "reports"
+  | "staff"
   | "settings";
 
 interface LayoutProps {
@@ -59,6 +61,12 @@ export const DashboardLayout: React.FC<LayoutProps> = ({
       id: "reports" as DashboardTab,
       label: "Digital Records",
       icon: FileText,
+      badge: null,
+    },
+    {
+      id: "staff" as DashboardTab,
+      label: "Staff Registry",
+      icon: Users,
       badge: null,
     },
     {
@@ -266,7 +274,6 @@ export const DashboardLayout: React.FC<LayoutProps> = ({
                   })}
                 </nav>
               </div>
-              {/* Mobile User Profile */}
               <div className="pt-4 border-t border-gray-100 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center font-bold text-sm">
                   AD
@@ -304,7 +311,6 @@ export const DashboardLayout: React.FC<LayoutProps> = ({
           </div>
         </header>
 
-        {/* Only this area scrolls */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-8">
           <div className="max-w-7xl w-full mx-auto space-y-8">{children}</div>
         </main>
