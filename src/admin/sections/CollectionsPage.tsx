@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
-import { motion } from "framer-motion";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   BarChart3,
   Truck,
@@ -14,6 +15,7 @@ import {
   Package,
   Users,
   Activity,
+  X,
 } from "lucide-react";
 
 // --------------------------------------------------
@@ -218,6 +220,7 @@ const statusDot: Record<ZoneStatus, string> = {
 // --------------------------------------------------
 export const CollectionsPage: React.FC = () => {
   const [selectedRegion, setSelectedRegion] = useState("All");
+  const [selectedZone, setSelectedZone] = useState<ZoneCollection | null>(null);
 
   const regions = useMemo(() => {
     const unique = Array.from(new Set(zonesData.map((z) => z.region)));
@@ -388,7 +391,8 @@ export const CollectionsPage: React.FC = () => {
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: idx * 0.04 }}
-                    className="group p-4 rounded-2xl border border-gray-100 hover:border-gray-200 hover:bg-gray-50/50 transition-all"
+                    onClick={() => setSelectedZone(zone)}
+                    className="group p-4 rounded-2xl border border-gray-100 hover:border-gray-200 hover:bg-gray-50/50 transition-all cursor-pointer"
                   >
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className="min-w-0">
@@ -398,7 +402,7 @@ export const CollectionsPage: React.FC = () => {
                               statusDot[zone.status]
                             }`}
                           />
-                          <h4 className="font-semibold text-gray-900 text-sm truncate">
+                          <h4 className="font-semibold text-gray-900 text-sm truncate group-hover:text-[#35B548] transition-colors">
                             {zone.zone}
                           </h4>
                         </div>
@@ -573,6 +577,194 @@ export const CollectionsPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* ===================== ZONE DETAIL MODAL ===================== */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {selectedZone && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+                onClick={() => setSelectedZone(null)}
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                  className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Modal Header */}
+                  <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-5 flex items-start justify-between z-10">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-gray-400 tracking-wide mb-1">
+                        {selectedZone.id}
+                      </p>
+                      <h3 className="text-lg font-bold text-gray-900 leading-snug">
+                        {selectedZone.zone}
+                      </h3>
+                    </div>
+                    <button
+                      onClick={() => setSelectedZone(null)}
+                      className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors shrink-0"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  {/* Modal Body */}
+                  <div className="p-6 space-y-6">
+                    {/* Status + Trend */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                          statusStyles[selectedZone.status]
+                        }`}
+                      >
+                        {selectedZone.status}
+                      </span>
+                      <span
+                        className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                          selectedZone.trend === "up"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : selectedZone.trend === "down"
+                            ? "bg-rose-50 text-rose-700"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {selectedZone.trend === "up" ? (
+                          <TrendingUp className="w-3 h-3" />
+                        ) : selectedZone.trend === "down" ? (
+                          <TrendingDown className="w-3 h-3" />
+                        ) : null}
+                        {selectedZone.trendValue} vs yesterday
+                      </span>
+                    </div>
+
+                    {/* Progress */}
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wide">
+                          Collection Progress
+                        </h4>
+                        <span className="text-sm font-bold text-gray-900">
+                          {selectedZone.completed}/{selectedZone.total} bins
+                        </span>
+                      </div>
+                      <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-700 ${
+                            Math.round(
+                              (selectedZone.completed / selectedZone.total) *
+                                100
+                            ) === 100
+                              ? "bg-[#35B548]"
+                              : Math.round(
+                                  (selectedZone.completed /
+                                    selectedZone.total) *
+                                    100
+                                ) >= 70
+                              ? "bg-emerald-400"
+                              : Math.round(
+                                  (selectedZone.completed /
+                                    selectedZone.total) *
+                                    100
+                                ) >= 40
+                              ? "bg-amber-400"
+                              : "bg-rose-400"
+                          }`}
+                          style={{
+                            width: `${Math.round(
+                              (selectedZone.completed / selectedZone.total) *
+                                100
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                      <p className="text-xs text-gray-500 mt-2">
+                        {Math.round(
+                          (selectedZone.completed / selectedZone.total) * 100
+                        )}
+                        % complete
+                      </p>
+                    </div>
+
+                    {/* Meta Grid */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-gray-50">
+                        <MapPin className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                            Region
+                          </p>
+                          <p className="text-sm font-semibold text-gray-900">
+                            {selectedZone.region}, Port Harcourt
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-gray-50">
+                        <Truck className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                            Trucks Assigned
+                          </p>
+                          <p className="text-sm font-semibold text-gray-900">
+                            {selectedZone.trucksAssigned} truck
+                            {selectedZone.trucksAssigned !== 1 ? "s" : ""}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-gray-50">
+                        <Users className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                            Field Collectors
+                          </p>
+                          <p className="text-sm font-semibold text-gray-900">
+                            {selectedZone.trucksAssigned * 3} staff
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-gray-50">
+                        <Clock className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                            Last Updated
+                          </p>
+                          <p className="text-sm font-semibold text-gray-900">
+                            {selectedZone.lastUpdated}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                      <button className="flex-1 flex items-center justify-center gap-2 bg-[#35B548] hover:bg-[#2d9a3d] text-white font-semibold py-3 rounded-2xl transition-colors text-sm">
+                        <Truck className="w-4 h-4" />
+                        Dispatch Extra Truck
+                      </button>
+                      <button
+                        onClick={() => setSelectedZone(null)}
+                        className="sm:w-auto px-6 py-3 rounded-2xl border border-gray-200 text-gray-600 font-semibold text-sm hover:bg-gray-50 transition-colors"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 };
