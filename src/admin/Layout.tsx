@@ -222,7 +222,7 @@ export const DashboardLayout: React.FC<LayoutProps> = ({
                       <Recycle className="w-5 h-5" />
                     </div>
                     <span className="font-bold text-lg">
-                      RIWAMA<span className="text-[#35B548]">ADMIN</span>
+                      RIWAMA - <span className="text-[#35B548]">ADMIN</span>
                     </span>
                   </div>
                   <button onClick={() => setMobileMenuOpen(false)}>
