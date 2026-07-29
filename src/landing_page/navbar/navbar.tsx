@@ -20,16 +20,28 @@ const Navbar = () => {
   ) => {
     e.preventDefault();
     setActiveSection(id);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
     setIsOpen(false);
+
+    // Small delay so the mobile menu can close first
+    setTimeout(() => {
+      const element = document.getElementById(id);
+      if (!element) return;
+
+      const navbarOffset = 90; // height of fixed navbar + padding
+      const elementPosition =
+        element.getBoundingClientRect().top + window.scrollY;
+      const offsetPosition = elementPosition - navbarOffset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth",
+      });
+    }, 100);
   };
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 pt-4 px-4 sm:px-8 transition-all">
-      <nav className="max-w-7xl mx-auto bg-white/90 backdrop-blur-2xl border-2 border-gray-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-full px-4 sm:px-6 py-2.5">
+      <nav className="max-w-7xl mx-auto bg-white/90 backdrop-blur-2xl border-2 border-gray-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-2xl md:rounded-full px-4 sm:px-6 py-2.5">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <a
@@ -103,7 +115,7 @@ const Navbar = () => {
             })}
           </div>
 
-          {/* Right Action: Mobile Menu Toggle Button Only */}
+          {/* Mobile Menu Toggle */}
           <div className="flex items-center lg:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
@@ -154,7 +166,7 @@ const Navbar = () => {
                       key={link.id}
                       href={`#${link.id}`}
                       onClick={(e) => scrollToSection(e, link.id)}
-                      className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium transition-all cursor-pointer ${
+                      className={`flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all cursor-pointer ${
                         active
                           ? "bg-[#35B548]/10 text-[#35B548] font-semibold"
                           : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
@@ -165,7 +177,7 @@ const Navbar = () => {
                         <span
                           className="w-1.5 h-1.5 rounded-full"
                           style={{ backgroundColor: "#35B548" }}
-                        ></span>
+                        />
                       )}
                     </a>
                   );
